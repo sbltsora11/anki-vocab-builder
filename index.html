@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Anki Vocabulary Builder - Tạo thẻ từ vựng tiếng Anh tự động với AI và lưu vào Anki">
+    <title>Anki Vocab Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Background blobs -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-blob blob-3"></div>
+
+    <!-- Toast container -->
+    <div id="toast-container"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <rect width="32" height="32" rx="8" fill="url(#logo-grad)" />
+                        <path d="M8 12h16M8 16h12M8 20h8" stroke="white" stroke-width="2" stroke-linecap="round" />
+                        <defs>
+                            <linearGradient id="logo-grad" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#6366f1" />
+                                <stop offset="1" stop-color="#a855f7" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Anki Vocab Builder</h1>
+                    <p class="header-subtitle" id="anki-status">
+                        <span class="status-dot disconnected"></span>
+                        Chưa kết nối AnkiConnect
+                    </p>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-ghost" id="btn-settings" title="Cài đặt">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Settings Panel -->
+        <div class="settings-panel" id="settings-panel">
+            <div class="settings-card glass-card">
+                <div class="settings-header">
+                    <h2>⚙️ Cài đặt</h2>
+                    <button class="btn btn-ghost btn-sm" id="btn-close-settings">✕</button>
+                </div>
+
+                <div class="settings-grid">
+                    <!-- AI Provider -->
+                    <div class="settings-section">
+                        <h3>🤖 AI Provider</h3>
+                        <div class="form-group">
+                            <label for="ai-provider">Chọn Provider</label>
+                            <select id="ai-provider" class="input">
+                                <option value="groq">Groq (Mặc định)</option>
+                                <option value="freemodel">FreeModel (Miễn phí)</option>
+                                <option value="9router">9Router</option>
+                                <option value="google">Google AI (Gemini)</option>
+                                <option value="openrouter">OpenRouter</option>
+                                <option value="deepseek">DeepSeek</option>
+                                <option value="custom">Custom API (OpenAI-compatible)</option>
+                            </select>
+                        </div>
+
+                        <!-- Groq fields -->
+                        <div id="groq-fields">
+                            <div class="form-group">
+                                <label for="groq-api-key">Groq API Key</label>
+                                <div class="input-with-action">
+                                    <input type="password" id="groq-api-key" placeholder="gsk_..." class="input">
+                                    <button class="btn btn-ghost btn-sm" id="btn-toggle-key" title="Hiện/ẩn">
+                                        👁
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="groq-model">Model</label>
+                                <select id="groq-model" class="input">
+                                    <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
+                                    <option value="llama-3.1-8b-instant">Llama 3.1 8B (nhanh)</option>
+                                    <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
+                                    <option value="gemma2-9b-it">Gemma 2 9B</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- FreeModel fields -->
+                        <div id="freemodel-fields" style="display:none;">
+                            <div class="form-group">
+                                <label for="freemodel-api-key">FreeModel API Key</label>
+                                <div class="input-with-action">
+                                    <input type="password" id="freemodel-api-key" placeholder="fe_oa_..." class="input">
+                                    <button class="btn btn-ghost btn-sm" id="btn-toggle-freemodel-key" title="Hiện/ẩn">
+                                        👁
+                                    </button>
+                                </div>
+                                <small class="form-hint">Lấy API Key tại <a href="https://freemodel.dev" target="_blank"
+                                        style="color: var(--accent); text-decoration: underline;">freemodel.dev</a> →
+                                    Khóa API</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="freemodel-model">Model</label>
+                                <select id="freemodel-model" class="input">
+                                    <option value="claude-t0">Claude T0 (Miễn phí)</option>
+                                    <option value="claude-t1">Claude T1 (T1+, trả phí)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 9Router fields -->
+                        <div id="nine-router-fields" style="display:none;">
+                            <div class="form-group">
+                                <label for="nine-router-api-url">API URL</label>
+                                <input type="text" id="nine-router-api-url"
+                                    placeholder="https://.../v1/chat/completions" class="input">
+                                <small class="form-hint">Endpoint 9Router tương thích OpenAI Chat Completions</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="nine-router-api-key">9Router API Key</label>
+                                <div class="input-with-action">
+                                    <input type="password" id="nine-router-api-key" placeholder="sk-..." class="input">
+                                    <button class="btn btn-ghost btn-sm" id="btn-toggle-nine-router-key"
+                                        title="Hiện/ẩn">
+                                        👁
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="nine-router-model">Model</label>
+                                <input type="text" id="nine-router-model"
+                                    placeholder="openai/gpt-4o-mini, deepseek/deepseek-chat, ..." class="input">
+                                <small class="form-hint">Tên model từ 9Router</small>
+                            </div>
+                        </div>
+
+                        <!-- Google AI fields -->
+                        <div id="google-fields" style="display:none;">
+                            <div class="form-group">
+                                <label for="google-api-key">Google API Key</label>
+                                <div class="input-with-action">
+                                    <input type="password" id="google-api-key" placeholder="AIza..." class="input">
+                                    <button class="btn btn-ghost btn-sm" id="btn-toggle-google-key" title="Hiện/ẩn">
+                                        👁
+                                    </button>
+                                </div>
+                                <small class="form-hint">Lấy API Key tại <a href="https://aistudio.google.com/apikey"
+                                        target="_blank"
+                                        style="color: var(--accent); text-decoration: underline;">aistudio.google.com</a></small>
+                            </div>
+                            <div class="form-group">
+                                <label for="google-model">Model</label>
+                                <select id="google-model-preset" class="input">
+                                    <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                                    <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                                    <option value="gemini-2.5-flash-lite-preview-06-17">Gemini 2.5 Flash Lite</option>
+                                    <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                                    <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash Lite</option>
+                                    <option value="gemma-3n-e4b-it">Gemma 3n E4B</option>
+                                    <option value="gemma-3-27b-it">Gemma 3 27B</option>
+                                    <option value="gemma-3-12b-it">Gemma 3 12B</option>
+                                    <option value="gemma-3-4b-it">Gemma 3 4B</option>
+                                    <option value="gemma-3-1b-it">Gemma 3 1B</option>
+                                    <option value="__custom__">-- Nhập tên model khác --</option>
+                                </select>
+                                <input type="text" id="google-model" placeholder="gemini-2.5-flash"
+                                    class="input" style="margin-top:6px;">
+                                <small class="form-hint">Xem thêm model tại <a href="https://aistudio.google.com/models" target="_blank"
+                                        style="color: var(--accent); text-decoration: underline;">aistudio.google.com/models</a></small>
+                            </div>
+                        </div>
+
+                        <!-- OpenRouter fields -->
+                        <div id="openrouter-fields" style="display:none;">
+                            <div class="form-group">
+                                <label for="openrouter-api-key">OpenRouter API Key</label>
+                                <div class="input-with-action">
+                                    <input type="password" id="openrouter-api-key" placeholder="sk-or-v1-..." class="input">
+                                    <button class="btn btn-ghost btn-sm" id="btn-toggle-openrouter-key" title="Hiện/ẩn">
+                                        👁
+                                    </button>
+                                </div>
+                                <small class="form-hint">Lấy API Key tại <a href="https://openrouter.ai/keys" target="_blank"
+                                        style="color: var(--accent); text-decoration: underline;">openrouter.ai/keys</a></small>
+                            </div>
+                            <div class="form-group">
+                                <label for="openrouter-model">Model</label>
+                                <select id="openrouter-model-preset" class="input">
+                                    <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Free)</option>
+                                    <option value="deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 0324 (Free)</option>
+                                    <option value="google/gemini-2.0-flash-exp:free">Gemini 2.0 Flash (Free)</option>
+                                    <option value="qwen/qwen3-235b-a22b:free">Qwen3 235B (Free)</option>
+                                    <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
+                                    <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+                                    <option value="google/gemini-2.5-flash-preview">Gemini 2.5 Flash</option>
+                                    <option value="deepseek/deepseek-chat">DeepSeek V3</option>
+                                    <option value="__custom__">-- Nhập tên model khác --</option>
+                                </select>
+                                <input type="text" id="openrouter-model" placeholder="provider/model-name (vd: openai/gpt-4o)"
+                                    class="input" style="margin-top:6px;">
+                                <small class="form-hint">Xem thêm model tại <a href="https://openrouter.ai/models" target="_blank"
+                                        style="color: var(--accent); text-decoration: underline;">openrouter.ai/models</a></small>
+                            </div>
+                        </div>
+
+                        <!-- DeepSeek fields -->
+                        <div id="deepseek-fields" style="display:none;">
+                            <div class="form-group">
+                                <label for="deepseek-api-key">DeepSeek API Key</label>
+                                <div class="input-with-action">
+                                    <input type="password" id="deepseek-api-key" placeholder="sk-..." class="input">
+                                    <button class="btn btn-ghost btn-sm" id="btn-toggle-deepseek-key" title="Hiện/ẩn">
+                                        👁
+                                    </button>
+                                </div>
+                                <small class="form-hint">Lấy API Key tại <a href="https://platform.deepseek.com/api_keys" target="_blank"
+                                        style="color: var(--accent); text-decoration: underline;">platform.deepseek.com</a></small>
+                            </div>
+                            <div class="form-group">
+                                <label for="deepseek-model">Model</label>
+                                <input type="text" id="deepseek-model" placeholder="deepseek-chat" class="input" value="deepseek-chat">
+                                <small class="form-hint">Phổ biến: <code>deepseek-chat</code>, <code>deepseek-reasoner</code></small>
+                            </div>
+                        </div>
+
+                        <!-- Custom API fields -->
+                        <div id="custom-fields" style="display:none;">
+                            <div class="form-group">
+                                <label for="custom-api-url">API URL</label>
+                                <input type="text" id="custom-api-url"
+                                    placeholder="https://api.openai.com/v1/chat/completions" class="input">
+                                <small class="form-hint">URL endpoint tương thích OpenAI (vd: OpenAI, OpenRouter,
+                                    Together AI, Ollama, LM Studio...)</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="custom-api-key">API Key</label>
+                                <div class="input-with-action">
+                                    <input type="password" id="custom-api-key" placeholder="sk-..." class="input">
+                                    <button class="btn btn-ghost btn-sm" id="btn-toggle-custom-key" title="Hiện/ẩn">
+                                        👁
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="custom-model">Model</label>
+                                <input type="text" id="custom-model" placeholder="gpt-4o-mini, deepseek-chat, ..."
+                                    class="input">
+                                <small class="form-hint">Tên model từ provider bạn dùng</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AnkiConnect -->
+                    <div class="settings-section">
+                        <h3>📚 AnkiConnect</h3>
+                        <div class="form-group">
+                            <label for="anki-url">URL</label>
+                            <div class="input-with-action">
+                                <input type="text" id="anki-url" value="http://127.0.0.1:8765" class="input">
+                                <button class="btn btn-accent btn-sm" id="btn-test-anki">Test</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="anki-deck">Deck</label>
+                            <div class="input-with-action">
+                                <select id="anki-deck" class="input">
+                                    <option value="">-- Chọn deck --</option>
+                                </select>
+                                <button class="btn btn-ghost btn-sm" id="btn-refresh-decks" title="Tải lại">🔄</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="anki-notetype">Note Type</label>
+                            <div class="input-with-action">
+                                <select id="anki-notetype" class="input">
+                                    <option value="">-- Chọn note type --</option>
+                                </select>
+                                <button class="btn btn-ghost btn-sm" id="btn-refresh-notetypes"
+                                    title="Tải lại">🔄</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-footer">
+                    <button class="btn btn-primary" id="btn-save-settings">💾 Lưu cài đặt</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Word Input Section -->
+            <section class="word-input-section glass-card">
+                <div class="input-row">
+                    <div class="word-input-wrapper">
+                        <input type="text" id="word-input" placeholder="Nhập từ tiếng Anh..." class="input input-lg"
+                            autocomplete="off">
+                    </div>
+                    <button class="btn btn-primary btn-lg" id="btn-generate">
+                        <span class="btn-text">✨ Generate</span>
+                        <span class="btn-loading" style="display:none;">
+                            <span class="spinner"></span> Đang tạo...
+                        </span>
+                    </button>
+                </div>
+                <p class="input-hint">Nhấn Enter hoặc click Generate để AI tự động tạo dữ liệu từ vựng</p>
+            </section>
+
+            <!-- Generated Fields -->
+            <section class="fields-section glass-card" id="fields-section" style="display:none;">
+                <div class="fields-header">
+                    <h2>📝 Thông tin từ vựng</h2>
+                    <span class="badge" id="word-badge"></span>
+                </div>
+
+                <div class="fields-grid">
+                    <div class="field-group">
+                        <label for="field-word">Word</label>
+                        <input type="text" id="field-word" class="input" readonly>
+                    </div>
+                    <div class="field-group">
+                        <label for="field-ipa">IPA</label>
+                        <input type="text" id="field-ipa" class="input" placeholder="/.../">
+                    </div>
+                    <div class="field-group">
+                        <label for="field-partofspeech">Loại từ</label>
+                        <input type="text" id="field-partofspeech" class="input" placeholder="noun, verb, adj...">
+                    </div>
+                    <div class="field-group">
+                        <label for="field-meaning">Nghĩa (VI)</label>
+                        <input type="text" id="field-meaning" class="input" placeholder="Nghĩa tiếng Việt">
+                    </div>
+                    <div class="field-group full-width">
+                        <label for="field-explanation">Giải thích (VI)</label>
+                        <textarea id="field-explanation" class="input textarea" rows="2"
+                            placeholder="Giải thích bằng tiếng Việt"></textarea>
+                    </div>
+                    <div class="field-group full-width">
+                        <label for="field-example">Ví dụ (gộp)</label>
+                        <textarea id="field-example" class="input textarea" rows="3"
+                            placeholder="Câu ví dụ tiếng Anh"></textarea>
+                    </div>
+                    <div class="field-group full-width">
+                        <label for="field-sentence-en">Câu gốc tiếng Anh</label>
+                        <textarea id="field-sentence-en" class="input textarea" rows="2"
+                            placeholder="Original English sentence"></textarea>
+                    </div>
+                    <div class="field-group full-width">
+                        <label for="field-sentence-vi">Dịch nghĩa cả câu (VI)</label>
+                        <textarea id="field-sentence-vi" class="input textarea" rows="2"
+                            placeholder="Bản dịch tiếng Việt"></textarea>
+                    </div>
+                </div>
+
+                <div class="fields-actions">
+                    <button class="btn btn-ghost" id="btn-clear-fields">🗑 Xóa</button>
+                    <button class="btn btn-success btn-lg" id="btn-add-anki">
+                        <span class="btn-text">📤 Thêm vào Anki</span>
+                        <span class="btn-loading" style="display:none;">
+                            <span class="spinner"></span> Đang thêm...
+                        </span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- History Section -->
+            <section class="history-section glass-card" id="history-section">
+                <div class="history-header">
+                    <h2>📖 Lịch sử gần đây</h2>
+                    <button class="btn btn-ghost btn-sm" id="btn-clear-history">Xóa lịch sử</button>
+                </div>
+                <div class="history-list" id="history-list">
+                    <p class="history-empty">Chưa có từ nào được thêm</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
