@@ -63,7 +63,11 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ## 5. Commit and Push
 
 After completing each task, commit the task's changes and push them to the current branch.
-Write a clear, specific commit message describing what changed.
+- Commit only changes belonging to the current task.
+- Run appropriate tests or checks before committing.
+- Write a clear, specific commit message describing what changed, using a consistent prefix such as `feat:`, `fix:`, or `docs:`.
+- Do not force push. If the push is rejected or there is a conflict, report it for resolution.
+- Report the commit hash, the branch pushed, and the check results.
 
 ---
 
