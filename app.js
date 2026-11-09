@@ -36,6 +36,7 @@
         ankiUrl: DEFAULT_ANKI_URL,
         ankiDeck: '',
         ankiNoteType: '',
+        theme: 'dark',
     };
 
     // ===== DOM Elements =====
@@ -46,6 +47,7 @@
         // Settings
         settingsPanel: $('#settings-panel'),
         btnSettings: $('#btn-settings'),
+        btnTheme: $('#btn-theme'),
         btnCloseSettings: $('#btn-close-settings'),
         btnSaveSettings: $('#btn-save-settings'),
         aiProvider: $('#ai-provider'),
@@ -150,6 +152,7 @@
             console.warn('Failed to load settings:', e);
         }
 
+        applyTheme(settings.theme);
         els.aiProvider.value = settings.aiProvider || 'groq';
         els.groqApiKey.value = settings.groqApiKey;
         els.groqModel.value = settings.groqModel;
@@ -176,6 +179,23 @@
         els.customModel.value = settings.customModel || '';
         els.ankiUrl.value = settings.ankiUrl || DEFAULT_ANKI_URL;
         updateProviderFields();
+    }
+
+    function applyTheme(theme) {
+        settings.theme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = settings.theme;
+        const nextTheme = settings.theme === 'dark' ? 'sáng' : 'tối';
+        els.btnTheme.title = `Chuyển sang giao diện ${nextTheme}`;
+        els.btnTheme.setAttribute('aria-label', `Chuyển sang giao diện ${nextTheme}`);
+    }
+
+    function toggleTheme() {
+        applyTheme(settings.theme === 'dark' ? 'light' : 'dark');
+        try {
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        } catch (e) {
+            console.warn('Failed to save theme:', e);
+        }
     }
 
     function updateProviderFields() {
@@ -818,6 +838,7 @@ Chỉ trả về JSON, không thêm bất kỳ text nào khác. Đảm bảo JSO
     function bindEvents() {
         // Settings
         els.btnSettings.addEventListener('click', openSettings);
+        els.btnTheme.addEventListener('click', toggleTheme);
         els.btnCloseSettings.addEventListener('click', closeSettings);
         els.btnSaveSettings.addEventListener('click', saveSettings);
 
