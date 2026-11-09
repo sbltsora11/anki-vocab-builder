@@ -17,7 +17,7 @@
 
     let settings = {
         aiProvider: 'groq',
-        groqApiKey: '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',
+        groqApiKey: '',
         groqModel: 'llama-3.3-70b-versatile',
         freemodelApiKey: '',
         freemodelModel: 'claude-t0',
@@ -267,7 +267,7 @@
             helpMsg += '1. Đảm bảo Anki đang mở.\n';
             helpMsg += '2. Đảm bảo add-on AnkiConnect (code: 2055492159) đã được cài.\n';
             helpMsg += '3. Vào Anki → Tools → Add-ons → AnkiConnect → Config, đặt:\n';
-            helpMsg += `   "webCorsOriginList": ["*"]\n`;
+            helpMsg += `   "webCorsOriginList": ["${window.location.origin}"]\n`;
             if (isFileProtocol) {
                 helpMsg += '4. Bạn đang mở file trực tiếp (file://). Hãy dùng Live Server hoặc http-server để serve trang web.\n';
             }
