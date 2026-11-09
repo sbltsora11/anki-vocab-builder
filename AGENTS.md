@@ -69,6 +69,11 @@ After completing each task, commit the task's changes and push them to the curre
 - Do not force push. If the push is rejected or there is a conflict, report it for resolution.
 - Report the commit hash, the branch pushed, and the check results.
 
+## 6. Skills and Python Environment
+
+- Store project-specific skills in separate subdirectories under `skills/`.
+- Use the project's `.venv` virtual environment for Python work and keep Python dependencies in `requirements.txt`.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
