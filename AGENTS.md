@@ -63,6 +63,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ## 5. Commit and Push
 
 After completing each task, commit the task's changes and push them to the current branch.
+Write a clear, specific commit message describing what changed.
 
 ---
 
